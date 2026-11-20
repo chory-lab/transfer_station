@@ -1,6 +1,6 @@
 import requests
 
-url = 'http://10.146.92.218:5000'
+url = 'http://192.168.10.1:5000'
 dict = {'go_left': 'Go Left'}
 
 x = requests.post(url, data='go_right')
