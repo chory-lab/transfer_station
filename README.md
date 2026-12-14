@@ -182,6 +182,60 @@ Pin Index:
 
 Any GPIO can be used as they are all programmable
 
+<h4>Alternative driver: DM542</h4>
+
+The A4988 can be swapped for a DM542 (or DM542T) without changing any code. The DM542 runs cooler, handles more current, and accepts a higher motor voltage. It is configured differently: the current and step resolution are set with DIP switches instead of a Vref potentiometer and the MS1-MS3 pins.
+
+**Power everything down before touching any wiring:** switch off the motor supply *and* shut down the Pi (`sudo poweroff`). During bring-up the driver latched a fault (red LED) whenever wiring was changed with the Pi still running. Never connect or disconnect the motor while the driver is powered.
+
+**Motor supply.** 24 V DC (anything from about 20 V to 36 V works), rated at least 2 A. The DM542 will not run from a 12 V supply. Supply + goes to DM542 `+Vdc`, and supply - goes to DM542 `GND`. Check the polarity twice: most DM542s have no reverse-polarity protection.
+
+**Wire gauge.** Use 18-22 AWG wire into the screw terminals for the motor and power leads. **Do not use Dupont jumpers there.** They are 26-28 AWG with crimps rated around 1 A, so they overheat at stepper currents. Dupont jumpers are fine for the Pi signal wires, which carry about 8 mA.
+
+**Pi to DM542 signals.** Wire the Pi directly to the driver's inputs. The DM542 takes no logic power from the Pi: it powers its own logic from `+Vdc`, so nothing connects to the Pi's 5 V or 3.3 V pins. Leave pins 19, 21 and 23 (the A4988's old MS1-MS3 pins) unconnected.
+
+| Signal | Pi pin (+ side) | Pi pin (- side, GND) | DM542 |
+|---|---|---|---|
+| Step | 16 (GPIO23) | 14 | PUL+ / PUL- |
+| Direction | 15 (GPIO22) | 20 | DIR+ / DIR- |
+| Enable | 18 (GPIO24) | 9 | ENA+ / ENA- |
+
+The signal-side `-` terminals go only to the **Pi's** GND. Never connect them to the motor supply's GND: the driver's optocouplers keep the two sides isolated.
+
+The enable polarity matches the A4988: GPIO24 low enables the driver and high disables it, so `api_step_motor.py` works unchanged. If the motor is locked at idle and free during moves, ENA is inverted. Disconnect ENA+ to leave the driver permanently enabled.
+
+The Pi's 3.3 V signal only just meets the DM542's input current (about 7.8 mA against a 7-16 mA spec). Direct wiring usually works at this project's slow step rate. If the driver misses steps, put a 74AHCT125 buffer (powered from the Pi's 5 V) between the Pi and PUL+/DIR+/ENA+.
+
+**Motor.** Connect one coil pair to A+/A- and the other to B+/B-. Wire colours are not standardised; black/green plus red/blue is the most common scheme. To find a pair without a multimeter, bridge two leads together and turn the shaft by hand. If it suddenly feels stiff, those two leads are a coil. If the motor runs the wrong way, swap A+ and A-.
+
+**DIP switches.** Use the table printed on the driver, because clones differ. **First check which direction the switch block marks as ON.** On the unit used here ON was the opposite of what it looked like. Getting it backwards inverts every setting: the motor ran at about 2.7 A instead of 1.04 A, at about 25,000 pulses/rev instead of 400, and ground, crawled and overheated.
+
+| Switches | Setting | Why |
+|---|---|---|
+| SW1-SW3 | 1.04 A RMS / 1.46 A peak (Leadshine table: SW1 OFF, SW2 ON, SW3 ON) | Plenty for a 100 g load on a 1.5 A NEMA 17; 1.36 A RMS is the maximum for that motor |
+| SW4 | Half current at standstill | Keeps the motor and wiring cool while idle |
+| SW5-SW8 | 400 pulses/rev | Matches the A4988's half-step mode, so the code's defaults (26000 steps, 0.00125 s delay = 1 rev/s) are unchanged |
+
+The driver only reads the switches at power-up, so cycle its power after changing them. If you choose a different pulses/rev, scale `step_num` and `step_delay` in `api_step_motor.py` to match. For example, at 1600 pulses/rev multiply `step_num` by 4 and divide `step_delay` by 4.
+
+**Bring-up.**
+1. Boot the Pi with the motor supply off, then switch the motor supply on. The green LED should light and the red one should stay off.
+2. Run one revolution, with the carriage away from either end:
+   ```
+   curl -X POST http://192.168.10.1:5000/ --data-urlencode "run_motor=Run Motor" -d "direction=True&step_num=400&step_delay=0.00125"
+   ```
+   You should see one smooth turn in about 1 s and about 2.5 mm of travel.
+3. Afterwards, the shaft should turn freely by hand, because the driver is disabled between moves.
+4. Check that Go Left and Go Right move the way their labels say.
+5. Mark the carriage position, run `step_num=4000` out and back 20-50 times, and confirm it returns to the mark.
+
+| Symptom | Likely cause |
+|---|---|
+| Red LED | Short at the motor terminals, current set too high, or DIP switches read upside down. To isolate it, power up with only the supply connected (it should be solid green), then add the Pi wires, then the motor. |
+| Very slow, grinding, motor hot | DIP switches inverted (see above) |
+| Buzzes or wobbles in place | Coil pairs mixed up, or a lead not making contact |
+| Moves, but drifts from the mark over repeated moves | Missed pulses from the 3.3 V signal; add the buffer |
+
 <h3>Transfer Station System</h3>
 The system is composed of 4 core components, these consist of the tray, tray platform, step motor rail system, and the mount. All components were printed with PLA plastic, and default 3D printer settings. Screws used were the default ones that come with the Hamilton Star, and the default bolts that came with the incubator mount. 
 

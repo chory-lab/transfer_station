@@ -31,7 +31,7 @@ EN_pin = 24# enable pin (LOW to enable)
 # Declare a instance of class pass GPIO pins numbers and the motor type
 my_motor = A4988.A4988Nema(direction, step, (11,9,10), "A4988", cache)    
 
-GPIO.setup(EN_pin,GPIO.OUT) # set enable pin as output
+GPIO.setup(EN_pin,GPIO.OUT,initial=GPIO.HIGH) # enable pin as output, driver off until a move
 
 cache.set('motor_stop', 'False')
 
@@ -66,20 +66,28 @@ def index():
             # steps/s = 1 rev/s. Sits inside the A4988 pull-in region, so
             # the motor starts from rest without ramping and won't stall.
             step_delay = 0.00125
-        
+        try:
+            ramp_steps = int(request.form['ramp_steps'])
+        except:
+            ramp_steps = 0  # no ramp: start at full speed, as before
+        try:
+            start_delay = float(request.form['start_delay'])
+        except:
+            start_delay = 0.01
+
         #go left till end button
         if request.form.get('go_left') == 'Go Left' or request.get_data() == b'go_left':
-            string = move_test(False, step_num, step_delay)
+            string = move_test(False, step_num, step_delay, ramp_steps, start_delay)
             return render_template('buttons.html')
         
         #go right till end button
         if request.form.get('go_right') == "Go Right" or request.get_data() == b'go_right': 
-            string = move_test(True, step_num, step_delay)
+            string = move_test(True, step_num, step_delay, ramp_steps, start_delay)
             return render_template('buttons.html')
         
         #button
         if request.form.get('run_motor') == 'Run Motor':
-            string = move_test(direction, step_num, step_delay)
+            string = move_test(direction, step_num, step_delay, ramp_steps, start_delay)
             return render_template('buttons.html')
         
     elif request.method == 'GET':        
@@ -91,7 +99,7 @@ def status():
     return state
 
 @app.route('/move_test')
-def move_test(direction, step_num, step_delay):
+def move_test(direction, step_num, step_delay, ramp_steps, start_delay):
     motor_moving = string_to_bool[cache.get('motor_moving')]
         
     if motor_moving:
@@ -110,7 +118,8 @@ def move_test(direction, step_num, step_delay):
                         step_num, # number of steps
                         step_delay, # step delay [sec]
                         True, # True = print verbose output 
-                        .05) # initial delay [sec]
+                        .05, # initial delay [sec]
+                        ramp_steps, start_delay)
         GPIO.output(EN_pin,GPIO.HIGH)
         
         cache.set('motor_moving', 'False')

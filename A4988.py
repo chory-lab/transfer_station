@@ -1,6 +1,7 @@
 #Author: Benjamin Pyatski
 #Company: Chory Lab
 
+import math
 import sys
 import time
 import RPi.GPIO as GPIO
@@ -89,7 +90,8 @@ class A4988Nema(object):
             GPIO.output(self.mode_pins, resolution[steptype])
 
     def motor_go(self, clockwise=False, steptype="Full",
-                 steps=200, stepdelay=.005, verbose=False, initdelay=.05):
+                 steps=200, stepdelay=.005, verbose=False, initdelay=.05,
+                 ramp_steps=0, start_delay=0.01):
         """ motor_go,  moves stepper motor based on 6 inputs
 
          (1) clockwise, type=bool default=False
@@ -105,8 +107,28 @@ class A4988Nema(object):
          help="Write pin actions",
          (6) initdelay, type=float, default=1mS, help= Intial delay after
          GPIO pins initialized but before motor is moved.
+         (7) ramp_steps, type=int, default=0 (no ramp), help=Steps spent
+         accelerating from start_delay up to stepdelay, and the same number
+         decelerating at the end (a trapezoidal profile at constant
+         acceleration). Capped at half the move.
+         (8) start_delay, type=float, default=0.01, help=Step delay at the
+         start and end of a ramped move; must be larger than stepdelay.
 
         """
+        n_ramp = min(ramp_steps, steps // 2)
+        ramped = n_ramp > 0 and start_delay > stepdelay
+        v0_sq = (1.0 / start_delay) ** 2
+        v1_sq = (1.0 / stepdelay) ** 2
+
+        def delay_for(i):
+            if not ramped:
+                return stepdelay
+            k = min(i, steps - 1 - i)  # steps from the nearer end of the move
+            if k >= n_ramp:
+                return stepdelay
+            # constant acceleration: v^2 grows linearly with distance
+            return 1.0 / math.sqrt(v0_sq + (v1_sq - v0_sq) * k / n_ramp)
+
         # setup GPIO
         GPIO.setup(self.direction_pin, GPIO.OUT)
         GPIO.setup(self.step_pin, GPIO.OUT)
@@ -126,11 +148,12 @@ class A4988Nema(object):
                 #use commented out only in event switch is wired up to GPIO pins 4 and 17
                 #if(GPIO.input(4) == 0 and GPIO.input(17) == 0 and stop_motor != True):
                 
-                if(stop_motor != True): 
+                if(stop_motor != True):
+                    d = delay_for(i)
                     GPIO.output(self.step_pin, True)
-                    time.sleep(stepdelay)
+                    time.sleep(d)
                     GPIO.output(self.step_pin, False)
-                    time.sleep(stepdelay)
+                    time.sleep(d)
                     if verbose:
                         print("Step count {}".format(i+1), end="\r", flush=True)
                 else:
