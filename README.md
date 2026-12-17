@@ -198,8 +198,19 @@ Pin Index:
   - 15 -> GPIO22, programmable pin
   - 16 -> GPIO23, programmable pin
   - 18 -> GPIO24, programmable pin
+  - 19 -> GPIO10, to MS3 on the A4988
+  - 21 -> GPIO9, to MS2 on the A4988
+  - 23 -> GPIO11, to MS1 on the A4988
 
 Any GPIO can be used as they are all programmable
+
+<h4>Step Mode and Speed</h4>
+
+Moves run in 1/8 steps at 5 motor revolutions per second (a step delay of
+0.0000625 s) unless the web page or request says otherwise. A full trip takes
+about 154,600 steps and 20 s. The Pi picks the step mode through MS1, MS2 and
+MS3; if one of those wires is loose, the motor takes a different step size from
+the one requested, which changes the step count and can make it run roughly.
 
 <h4>Limit Switches</h4>
 
@@ -234,11 +245,18 @@ How the code uses the switches:
 - A move stops at the switch in its direction of travel. The switch at the
   other end is ignored, so the cart can always drive away from it.
 - `go_left` / `go_right` succeed (HTTP 200, `{"result": "reached_left", "steps": N}`)
-  only when the switch confirms arrival. If 52000 half-steps (about twice the
-  full stroke) pass without it, the move fails with `short_of_left` /
+  only when the switch confirms arrival. If 190 motor revolutions (about twice
+  a full trip) pass without it, the move fails with `short_of_left` /
   `short_of_right` and HTTP 500, and `hamilton_transfer.py` raises
   `TransferStationError` so the run stops before the robot reaches for a
   plate that is not there.
+- A move that starts on one switch and stops at the other in under 94
+  revolutions (a full trip is 96.6) fails with `early_left` / `early_right`.
+  The cart is not at the end: look for a loose switch or MS wire. Only moves
+  that start on a switch can be checked, so after this error fix the wiring
+  before moving again; a retry from mid-rail would not catch it.
+- These limits are set near the top of `api_step_motor.py`. Measure a full trip
+  and update them if the rail, its screw or a switch mount changes.
 - If both switches read pressed at once, it can only be a wiring fault: the
   motor will not move (`switch_fault`).
 - `steps` in each response is how far the cart went before its switch

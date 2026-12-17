@@ -1,6 +1,7 @@
 #Author: Benjamin Pyatski
 #Company: Chory Lab
 
+import math
 import sys
 import time
 import RPi.GPIO as GPIO
@@ -32,6 +33,23 @@ COMPLETED = 'completed'        # every requested step ran without hitting it
 STOPPED = 'stopped'            # Stop Motor or Ctrl-C
 SWITCH_FAULT = 'switch_fault'  # both switches read pressed: a wiring fault
 ERROR = 'error'                # unexpected exception
+
+
+# Stop Motor is a Redis key. Reading it takes a few hundred microseconds,
+# longer than a whole microstep pulse, so the step loop checks it this often
+# rather than on every step.
+STOP_POLL_INTERVAL = 0.02  # seconds
+
+
+def _wait_until(deadline):
+    """ Return once time.perf_counter() reaches `deadline`. time.sleep alone
+    overshoots by around 0.1 ms on a Pi, a large part of a microstep pulse, so sleep
+    until close and spin for the rest. """
+    remaining = deadline - time.perf_counter()
+    if remaining > 0.002:
+        time.sleep(remaining - 0.001)
+    while time.perf_counter() < deadline:
+        pass
 
 
 def at_limit(pin):
@@ -114,7 +132,8 @@ class A4988Nema(object):
             GPIO.output(self.mode_pins, resolution[steptype])
 
     def motor_go(self, clockwise=False, steptype="Full",
-                 steps=200, stepdelay=.005, verbose=False, initdelay=.05):
+                 steps=200, stepdelay=.005, verbose=False, initdelay=.05,
+                 ramp_steps=0, start_delay=0.01):
         """ motor_go,  moves stepper motor based on 6 inputs
 
          (1) clockwise, type=bool default=False
@@ -130,6 +149,12 @@ class A4988Nema(object):
          help="Write pin actions",
          (6) initdelay, type=float, default=1mS, help= Intial delay after
          GPIO pins initialized but before motor is moved.
+         (7) ramp_steps, type=int, default=0 (no ramp), help=Steps spent
+         accelerating from start_delay up to stepdelay, and the same number
+         decelerating at the end (a trapezoidal profile at constant
+         acceleration). Capped at half the move.
+         (8) start_delay, type=float, default=0.01, help=Step delay at the
+         start and end of a ramped move; must be larger than stepdelay.
 
          The move ends early when the limit switch at the end the motor is
          heading toward is pressed. The switch at the other end is ignored,
@@ -141,6 +166,21 @@ class A4988Nema(object):
         limit_pin = LIMIT_PIN[bool(clockwise)]
         result = ERROR
         steps_taken = 0
+
+        n_ramp = min(ramp_steps, steps // 2)
+        ramped = n_ramp > 0 and start_delay > stepdelay > 0
+        if ramped:
+            v0_sq = (1.0 / start_delay) ** 2
+            v1_sq = (1.0 / stepdelay) ** 2
+
+        def delay_for(i):
+            if not ramped:
+                return stepdelay
+            k = min(i, steps - 1 - i)  # steps from the nearer end of the move
+            if k >= n_ramp:
+                return stepdelay
+            # constant acceleration: v^2 grows linearly with distance
+            return 1.0 / math.sqrt(v0_sq + (v1_sq - v0_sq) * k / n_ramp)
 
         # setup GPIO
         GPIO.setup(self.direction_pin, GPIO.OUT)
@@ -162,22 +202,36 @@ class A4988Nema(object):
             time.sleep(initdelay)
 
             result = COMPLETED
+            # Pulses are timed against the clock, and the checks below run in
+            # the low phase that is already being waited out, so they don't
+            # stretch every step.
+            edge = time.perf_counter()  # when the next pulse should start
+            next_poll = edge
             for i in range(steps):
-                if string_to_bool[self.cache.get('motor_stop')]:
-                    self.cache.set('motor_stop', 'False')
-                    raise StopMotorInterrupt
+                now = time.perf_counter()
+                if now >= next_poll:
+                    if string_to_bool[self.cache.get('motor_stop')]:
+                        self.cache.set('motor_stop', 'False')
+                        raise StopMotorInterrupt
+                    next_poll = now + STOP_POLL_INTERVAL
 
                 if at_limit(limit_pin):
                     result = LIMIT
                     break
 
+                d = delay_for(i)
+                # Running late (a Redis read, the OS): start from now rather
+                # than catching up, since a burst of back-to-back pulses can
+                # stall the motor.
+                edge = max(edge, time.perf_counter())
+                _wait_until(edge)
                 GPIO.output(self.step_pin, True)
-                time.sleep(stepdelay)
+                edge += d
+                _wait_until(edge)
                 GPIO.output(self.step_pin, False)
-                time.sleep(stepdelay)
+                edge += d
                 steps_taken += 1
-                if verbose:
-                    print("Step count {}".format(steps_taken), end="\r", flush=True)
+            _wait_until(edge)  # let the last pulse's low phase finish
 
         except KeyboardInterrupt:
             result = STOPPED

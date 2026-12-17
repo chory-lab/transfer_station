@@ -12,5 +12,13 @@
 		<option value="True">Clockwise</option>
 		<option value="False">Counter Clockwise</option>
 	</select>
+	<!-- step_num and step_delay count steps of this mode -->
+	<select name="step_mode">
+		<option value="1/8" selected>1/8 step (1600/rev)</option>
+		<option value="1/16">1/16 step (3200/rev)</option>
+		<option value="1/4">1/4 step (800/rev)</option>
+		<option value="Half">Half step (400/rev)</option>
+		<option value="Full">Full step (200/rev)</option>
+	</select>
 </form>
 {% if message %}<p>{{ message }}</p>{% endif %}
