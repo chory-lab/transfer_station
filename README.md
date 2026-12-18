@@ -120,6 +120,26 @@ This section details the usage of the code.
 <h3>api_step_motor.py</h3>
 The system is setup in such a way where the majority of the fucntional code is in api_step_motor, which creates a UI through flask (and handles subsequent interactions with said UI) that the user can input commands to. 
 
+A move is a form POST to `/`. Every field is optional:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `step_mode` | `Full`, `Half`, `1/4`, `1/8` or `1/16` (200, 400, 800, 1600 or 3200 steps per revolution). The other counts and delays are in steps of this mode. | `1/8` (`DEFAULT_STEP_MODE`) |
+| `direction` | `True` clockwise (right, Hamilton end), `False` counter-clockwise (left, incubator end) | `True` |
+| `step_num` | Steps to take; Go Left / Go Right use it as the most they may take before giving up | 130 revolutions |
+| `step_delay` | Seconds for each half of a pulse, so one step takes `2 * step_delay` | 1 rev/s |
+| `ramp_steps` | Steps to accelerate over at the start, and decelerate over at the end | 0 (no ramp) |
+| `start_delay` | `step_delay` at the start and end of a ramp | 0.125 rev/s |
+
+Moves report `{"result": ..., "steps": N, "step_mode": ...}`, with `steps` in the requested mode. For example, one revolution at 1 rev/s in 1/8 steps, and the same in half-steps:
+
+```
+curl -X POST http://192.168.10.1:5000/ --data-urlencode "run_motor=Run Motor" -d "direction=True&step_num=1600"
+curl -X POST http://192.168.10.1:5000/ --data-urlencode "run_motor=Run Motor" -d "direction=True&step_mode=Half&step_num=400&step_delay=0.00125"
+```
+
+The A4988 sets the mode from MS1-MS3, so those must be wired (see Hardware); unwired, it full-steps whatever is asked, and every move doubles.
+
 <h3>A4988.py</h3>
 In order for the stepper motor to connect to the Raspberry Pi 4 it is necessary to utilize a A4988 controller, and the python file of the same name holds all the function definitions utilized in api_step_motor.py and the microswitches, and handles the connection between the Raspberry Pi 4 and the stepper motor on the rail.
 
@@ -233,20 +253,20 @@ The Pi's 3.3 V signal only just meets the DM542's input current (about 7.8 mA ag
 |---|---|---|
 | SW1-SW3 | 1.04 A RMS / 1.46 A peak (Leadshine table: SW1 OFF, SW2 ON, SW3 ON) | Plenty for a 100 g load on a 1.5 A NEMA 17; 1.36 A RMS is the maximum for that motor |
 | SW4 | Half current at standstill | Keeps the motor and wiring cool while idle |
-| SW5-SW8 | 400 pulses/rev | Matches the A4988's half-step mode, so the code's default speed (0.00125 s delay = 1 rev/s) and travel limit (52000 steps) are unchanged |
+| SW5-SW8 | 1600 pulses/rev | Matches the server's default `step_mode` (1/8), so requests that leave it out, including Go Left / Go Right, move the right distance at the right speed |
 
-The driver only reads the switches at power-up, so cycle its power after changing them. If you choose a different pulses/rev, scale `step_num` and `step_delay` in `api_step_motor.py` to match. For example, at 1600 pulses/rev multiply `step_num` by 4 and divide `step_delay` by 4.
+The driver only reads the switches at power-up, so cycle its power after changing them. The DM542 ignores the MS pins, so a request's `step_mode` only moves correctly when it matches the DIP setting: at 1600 pulses/rev, use `1/8` or leave it out. If you choose a different pulses/rev, set `DEFAULT_STEP_MODE` in `api_step_motor.py` to match: `Half` for 400, `1/4` for 800, `1/16` for 3200.
 
 **Bring-up.**
 1. Boot the Pi with the motor supply off, then switch the motor supply on. The green LED should light and the red one should stay off.
 2. Run one revolution, with the carriage away from either end:
    ```
-   curl -X POST http://192.168.10.1:5000/ --data-urlencode "run_motor=Run Motor" -d "direction=True&step_num=400&step_delay=0.00125"
+   curl -X POST http://192.168.10.1:5000/ --data-urlencode "run_motor=Run Motor" -d "direction=True&step_num=1600"
    ```
    You should see one smooth turn in about 1 s and about 2.5 mm of travel.
 3. Afterwards, the shaft should turn freely by hand, because the driver is disabled between moves.
 4. Check that Go Left and Go Right move the way their labels say.
-5. Mark the carriage position, run `step_num=4000` out and back 20-50 times, and confirm it returns to the mark.
+5. Mark the carriage position, run `step_num=16000` (10 revolutions) out and back 20-50 times, and confirm it returns to the mark.
 
 | Symptom | Likely cause |
 |---|---|
@@ -289,8 +309,8 @@ How the code uses the switches:
 
 - A move stops at the switch in its direction of travel. The switch at the
   other end is ignored, so the cart can always drive away from it.
-- `go_left` / `go_right` succeed (HTTP 200, `{"result": "reached_left", "steps": N}`)
-  only when the switch confirms arrival. If 52000 half-steps (about twice the
+- `go_left` / `go_right` succeed (HTTP 200, `{"result": "reached_left", "steps": N, "step_mode": "1/8"}`)
+  only when the switch confirms arrival. If 130 revolutions (about twice the
   full stroke) pass without it, the move fails with `short_of_left` /
   `short_of_right` and HTTP 500, and `hamilton_transfer.py` raises
   `TransferStationError` so the run stops before the robot reaches for a

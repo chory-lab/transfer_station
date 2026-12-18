@@ -1,0 +1,32 @@
+{
+  "config": {
+    "stroke": 150.0,
+    "carriage_min": 90.0,
+    "position": 75.0,
+    "base_thickness": 12.0,
+    "motor_length": 40.0,
+    "motor_shaft_length": 24.0,
+    "nut_barrel_diameter": 10.0,
+    "nut_length": 15.0,
+    "nut_flange_thickness": 3.0,
+    "nut_pcd": 16.0,
+    "nut_hole_angle": 45.0
+  },
+  "solids": 49,
+  "unique_prints": 12,
+  "valid_step_roundtrip": true,
+  "collision_free_travel_samples": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150
+  ],
+  "assembly_pairwise_overlap_mm3": 0,
+  "base_holes": 34,
+  "tray_interface_height": 65.0,
+  "shaft_center_height": 34.0,
+  "caveat": "Nominal prototype geometry, excludes screws, switch bodies and reference meshes from collision checks"
+}

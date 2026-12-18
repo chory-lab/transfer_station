@@ -1,0 +1,24 @@
+Item,Qty,Specification,Example supplier or part,URL,Notes
+Existing motor,1,NEMA17 42 mm face 31 mm mounting square 5 mm shaft,Reuse,,Verify step angle shaft length and body length; CAD assumes 40 mm body and 24 mm shaft
+Existing electronics,1 set,Raspberry Pi plus A4988 or DM542 and motor supply,Reuse,,Match current to actual motor; no new controller required
+Lead screw and nut,1 set,TR8x2 single start 2 mm lead 300 mm length,ZYLtech HW-SC-T8x2-P select 300 mm,https://www.zyltech.com/8mm-t8x2-trapezoidal-acme-lead-screw-w-brass-nut-pre-cut-lengths-150mm-2000mm/,Includes regular brass flange nut; confirm flange geometry before printing carriage
+Guide shafts,2,10 mm hardened precision linear shaft 300 mm length,ZYLtech HW-RO-10mm-OD-300,https://www.zyltech.com/10mm-chrome-plated-hardened-rod-shaft-pre-cut-lengths-300mm-1000mm/,No cutting required; equivalent hardened linear shaft acceptable
+Linear bearing blocks,4,SCS10UU or SC10UU 35x40x26 mm 21x28 mm M5 pattern,Motedis SC10UU,https://www.motedis-usa.com/en/SC10UU-Linear-bearings-for-10mm-shafts,Check dimensional drawing; rotary pillow blocks are not equivalent
+Shaft supports,4,SK10 20 mm shaft height 14x42 mm footprint 32 mm bolt pitch,ZYLtech HW-SK10-2X buy two packs,https://www.zyltech.com/2x-sk10-10mm-smooth-rod-shaft-vertical-support/,Use four printed 2 mm shims
+Coupling,1,5-to-8 mm bores 18 mm OD 25 mm length,StepperOnline ST-FC04,https://www.omc-stepperonline.com/5mm-8mm-flexible-coupling-18x25mm-cnc-stepper-motor-shaft-coupler-st-fc04,Verify shaft grip and gap; coupler does not carry working thrust
+Thrust bearings,2,F8-16M 8x16x5 mm complete three-piece bearing,Pacific International Bearing F8-16M,https://pibsales.com/wp-content/uploads/2022/03/PIBSALES-THRUST-BEARING-DRAWING-F8-16M-brass-cage.pdf,Opposed pair; larger bore washer faces bulkhead
+Clamp collars,2,8 mm bore 18 mm OD 9 mm width,Ruland MCL-8-SS,https://www.ruland.com/mcl-8-ss.html,Clamp style; verify grip on actual screw crests and absence of migration
+Limit switches,2,Low-current hinge lever microswitch 9.5 mm mount pitch,Omron SS-01GL or matching equivalent,https://components.omron.com/sites/default/files/datasheet_pdf/B032-E1_0.pdf,Select low-current contacts; fit and trip adjustment required; control integration still needed
+Support pads,12,Nominal 16x12x6 mm silicone pads,Generic adhesive silicone strip or sheet,,Cut pads to size; support all three tiles; not a deck locating system
+PLA,1 spool,Structural prototype parts,Existing printer filament,,Nineteen printed pieces from twelve unique STL files
+M5 bearing screws,16,M5x12 socket head plus thin 1 mm washers,Generic ISO metric hardware,,Counterbores 10.5 mm diameter; approximately 7.5 mm thread engagement with 1 mm washer
+M5 support screws,8,M5x20 socket head plus M5 nuts,Generic ISO metric hardware,,SK10 foot 6 plus shim 2 plus base 12; nuts recessed; add thin washer only if engagement remains adequate
+M4 base splice screws,8,M4x12 socket head plus M4 nuts,Generic ISO metric hardware,,No washer in nominal stack; nuts in underside splice pockets
+M4 bracket and stop screws,10,M4x20 socket head plus thin washers and M4 nuts,Generic ISO metric hardware,,Four motor bracket plus two thrust block plus four hard stops; adjust washers to keep tips above deck pads
+M4 tray adapter screws,4,M4x16 socket head plus M4 nuts,Generic ISO metric hardware,,Heads recessed in adapter; nuts in underside carriage pockets
+M4 platform screws,4,M4x10 plus M4 nuts,Generic ISO metric hardware,,Nuts in underside tray adapter; confirm against original platform thickness and screw-head access
+M3 motor screws,4,M3x10 socket head,Generic ISO metric hardware,,6 mm printed bracket plus approximately 4 mm motor engagement; verify motor hole depth
+M3 nut screws,4,M3x25 socket head plus M3 nuts,Generic ISO metric hardware,,Nut flange and carriage boss; nuts accessible from rear of boss
+M3 switch bracket screws,4,M3x16 plus washers and M3 nuts,Generic ISO metric hardware,,4 mm bracket foot plus 12 mm base with recessed nut
+M2 switch screws,4,M2x12 plus washers and M2 nuts,Generic ISO metric hardware,,Check actual switch width and slot seating before tightening
+Deck registration fixtures,1 set,Clamps or adapters matching robot deck,Existing lab hardware,,Deck pattern unknown; must hold base against sliding without lifting support pads

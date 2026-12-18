@@ -1,0 +1,13 @@
+{
+  "stroke": 150.0,
+  "carriage_min": 90.0,
+  "position": 75.0,
+  "base_thickness": 12.0,
+  "motor_length": 40.0,
+  "motor_shaft_length": 24.0,
+  "nut_barrel_diameter": 10.0,
+  "nut_length": 15.0,
+  "nut_flange_thickness": 3.0,
+  "nut_pcd": 16.0,
+  "nut_hole_angle": 45.0
+}

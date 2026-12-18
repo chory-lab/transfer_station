@@ -35,6 +35,23 @@ SWITCH_FAULT = 'switch_fault'  # both switches read pressed: a wiring fault
 ERROR = 'error'                # unexpected exception
 
 
+# Stop Motor is a Redis key. Reading it takes a few hundred microseconds,
+# longer than a whole microstep pulse, so the step loop checks it this often
+# rather than on every step.
+STOP_POLL_INTERVAL = 0.02  # seconds
+
+
+def _wait_until(deadline):
+    """ Return once time.perf_counter() reaches `deadline`. time.sleep alone
+    overshoots by around 0.1 ms on a Pi, a large part of a microstep pulse, so sleep
+    until close and spin for the rest. """
+    remaining = deadline - time.perf_counter()
+    if remaining > 0.002:
+        time.sleep(remaining - 0.001)
+    while time.perf_counter() < deadline:
+        pass
+
+
 def at_limit(pin):
     """ True when the limit switch on `pin` is pressed (or its wire is broken) """
     for _ in range(LIMIT_CONFIRM_READS):
@@ -185,23 +202,36 @@ class A4988Nema(object):
             time.sleep(initdelay)
 
             result = COMPLETED
+            # Pulses are timed against the clock, and the checks below run in
+            # the low phase that is already being waited out, so they don't
+            # stretch every step.
+            edge = time.perf_counter()  # when the next pulse should start
+            next_poll = edge
             for i in range(steps):
-                if string_to_bool[self.cache.get('motor_stop')]:
-                    self.cache.set('motor_stop', 'False')
-                    raise StopMotorInterrupt
+                now = time.perf_counter()
+                if now >= next_poll:
+                    if string_to_bool[self.cache.get('motor_stop')]:
+                        self.cache.set('motor_stop', 'False')
+                        raise StopMotorInterrupt
+                    next_poll = now + STOP_POLL_INTERVAL
 
                 if at_limit(limit_pin):
                     result = LIMIT
                     break
 
                 d = delay_for(i)
+                # Running late (a Redis read, the OS): start from now rather
+                # than catching up, since a burst of back-to-back pulses can
+                # stall the motor.
+                edge = max(edge, time.perf_counter())
+                _wait_until(edge)
                 GPIO.output(self.step_pin, True)
-                time.sleep(d)
+                edge += d
+                _wait_until(edge)
                 GPIO.output(self.step_pin, False)
-                time.sleep(d)
+                edge += d
                 steps_taken += 1
-                if verbose:
-                    print("Step count {}".format(steps_taken), end="\r", flush=True)
+            _wait_until(edge)  # let the last pulse's low phase finish
 
         except KeyboardInterrupt:
             result = STOPPED

@@ -1,0 +1,18 @@
+{
+  "units": "mm",
+  "stroke": 150,
+  "carriage_position": 75,
+  "solids": 9,
+  "step_roundtrip_valid": true,
+  "envelope_xyz": [
+    278.0,
+    40.0,
+    35.5
+  ],
+  "travel_positions_checked": [
+    0,
+    150,
+    75
+  ],
+  "status": "Simplified layout approximation; not verified against installed rail"
+}

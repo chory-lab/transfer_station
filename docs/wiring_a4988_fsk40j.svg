@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1110" viewBox="0 0 1640 1110">
+<rect width="1640" height="1110" fill="#ffffff"/>
+<text x="40" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#222" text-anchor="start" font-weight="bold">Transfer station wiring: Raspberry Pi 4B → A4988 → FUYU FSK40J stage motor</text>
+<text x="40" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#555" text-anchor="start" font-weight="normal">Pin numbers are PHYSICAL header pins; GPIO numbers are BCM, as used in api_step_motor.py (DIR=22, STEP=23, EN=24, MS1/2/3=11/9/10).</text>
+<rect x="50" y="90" width="340" height="780" rx="14" fill="#e9f5ee" stroke="#2f7d4f" stroke-width="2"/>
+<text x="220.0" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#1f5134" text-anchor="middle" font-weight="bold">RASPBERRY PI 4B — 40-pin header</text>
+<rect x="212" y="132" width="68" height="682" rx="4" fill="#1b1b1b"/>
+<text x="220.0" y="840" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1f5134" text-anchor="middle" font-weight="normal" font-style="italic">Pin 1 = square pad, at the header end</text>
+<text x="220.0" y="855" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1f5134" text-anchor="middle" font-weight="normal" font-style="italic">farthest from the USB/Ethernet ports</text>
+<polyline points="230,524 230,541 570,541 570,410 900,410" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,524 230,541 570,541 570,410 900,410" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,490 230,507 620,507 620,450 900,450" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,490 230,507 620,507 620,450 900,450" fill="none" stroke="#65a30d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,456 230,473 670,473 670,490 900,490" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,456 230,473 670,473 670,490 900,490" fill="none" stroke="#a16207" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,388 230,405 480,405 480,650 900,650" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,388 230,405 480,405 480,650 900,650" fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="262,388 505,388 505,610 900,610" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="262,388 505,388 505,610 900,610" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="262,422 720,422 720,370 900,370" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="262,422 720,422 720,370 900,370" fill="none" stroke="#0d9488" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,422 230,439 410,439 410,800 1165,800 1165,610 1100,610" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230,422 230,439 410,439 410,800 1165,800 1165,610 1100,610" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="262,456 435,456 435,765 1142,765 1142,650 1100,650" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="262,456 435,456 435,765 1142,765 1142,650 1100,650" fill="none" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="640" y="795" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#e11d48" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 17 (3V3)  →  A4988 VDD  (logic supply; use 3.3 V, not 5 V)</text>
+<text x="640" y="760" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 20 (GND)  →  A4988 GND  (logic side)</text>
+<polyline points="1100,370 1200,370 1200,225" fill="none" stroke="#fff" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,370 1200,370 1200,225" fill="none" stroke="#b91c1c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,410 1262,410 1262,225" fill="none" stroke="#fff" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,410 1262,410 1262,225" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,450 1380,450" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,450 1380,450" fill="none" stroke="#2563eb" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,490 1380,490" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,490 1380,490" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,530 1380,530" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,530 1380,530" fill="none" stroke="#111111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,570 1380,570" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100,570 1380,570" fill="none" stroke="#16a34a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="900,530 858,530 858,570 900,570" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="900,530 858,530 858,570 900,570" fill="none" stroke="#444" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="230" cy="150" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="153.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">1</text>
+<text x="212" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">3V3</text>
+<circle cx="262" cy="150" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="153.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">2</text>
+<text x="280" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">5V</text>
+<circle cx="230" cy="184" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="187.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">3</text>
+<text x="212" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO2</text>
+<circle cx="262" cy="184" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="187.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">4</text>
+<text x="280" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">5V</text>
+<circle cx="230" cy="218" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="221.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">5</text>
+<text x="212" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO3</text>
+<circle cx="262" cy="218" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="221.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">6</text>
+<text x="280" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GND</text>
+<circle cx="230" cy="252" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="255.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">7</text>
+<text x="212" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO4</text>
+<circle cx="262" cy="252" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="255.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">8</text>
+<text x="280" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO14</text>
+<circle cx="230" cy="286" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="289.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">9</text>
+<text x="212" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GND</text>
+<circle cx="262" cy="286" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="289.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">10</text>
+<text x="280" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO15</text>
+<circle cx="230" cy="320" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="323.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">11</text>
+<text x="212" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO17</text>
+<circle cx="262" cy="320" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="323.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">12</text>
+<text x="280" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO18</text>
+<circle cx="230" cy="354" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="357.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">13</text>
+<text x="212" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO27</text>
+<circle cx="262" cy="354" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="357.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">14</text>
+<text x="280" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GND</text>
+<circle cx="230" cy="388" r="11" fill="#9333ea" stroke="#fff" stroke-width="2"/>
+<text x="230" y="391.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">15</text>
+<text x="212" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#9333ea" text-anchor="end" font-weight="bold" stroke="#e9f5ee" stroke-width="4" paint-order="stroke" stroke-linejoin="round">DIR ← GPIO22</text>
+<circle cx="262" cy="388" r="11" fill="#ea580c" stroke="#fff" stroke-width="2"/>
+<text x="262" y="391.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">16</text>
+<rect x="278" y="378" width="110.2" height="20" rx="10" fill="#ea580c" stroke="#fff" stroke-width="1.5"/>
+<text x="333.1" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">GPIO23 → STEP</text>
+<circle cx="230" cy="422" r="11" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+<text x="230" y="425.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">17</text>
+<text x="212" y="426" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#e11d48" text-anchor="end" font-weight="bold" stroke="#e9f5ee" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VDD ← 3V3</text>
+<circle cx="262" cy="422" r="11" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+<text x="262" y="425.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">18</text>
+<rect x="278" y="412" width="125.0" height="20" rx="10" fill="#0d9488" stroke="#fff" stroke-width="1.5"/>
+<text x="340.5" y="426" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">GPIO24 → ENABLE</text>
+<circle cx="230" cy="456" r="11" fill="#a16207" stroke="#fff" stroke-width="2"/>
+<text x="230" y="459.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">19</text>
+<text x="212" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#a16207" text-anchor="end" font-weight="bold" stroke="#e9f5ee" stroke-width="4" paint-order="stroke" stroke-linejoin="round">MS3 ← GPIO10</text>
+<circle cx="262" cy="456" r="11" fill="#475569" stroke="#fff" stroke-width="2"/>
+<text x="262" y="459.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">20</text>
+<rect x="278" y="446" width="80.60000000000001" height="20" rx="10" fill="#475569" stroke="#fff" stroke-width="1.5"/>
+<text x="318.3" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">GND → GND</text>
+<circle cx="230" cy="490" r="11" fill="#65a30d" stroke="#fff" stroke-width="2"/>
+<text x="230" y="493.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">21</text>
+<text x="212" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#65a30d" text-anchor="end" font-weight="bold" stroke="#e9f5ee" stroke-width="4" paint-order="stroke" stroke-linejoin="round">MS2 ← GPIO9</text>
+<circle cx="262" cy="490" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="493.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">22</text>
+<text x="280" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO25</text>
+<circle cx="230" cy="524" r="11" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+<text x="230" y="527.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">23</text>
+<text x="212" y="528" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0284c7" text-anchor="end" font-weight="bold" stroke="#e9f5ee" stroke-width="4" paint-order="stroke" stroke-linejoin="round">MS1 ← GPIO11</text>
+<circle cx="262" cy="524" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="527.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">24</text>
+<text x="280" y="528" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO8</text>
+<circle cx="230" cy="558" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="561.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">25</text>
+<text x="212" y="562" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GND</text>
+<circle cx="262" cy="558" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="561.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">26</text>
+<text x="280" y="562" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO7</text>
+<circle cx="230" cy="592" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="595.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">27</text>
+<text x="212" y="596" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">ID_SD</text>
+<circle cx="262" cy="592" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="595.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">28</text>
+<text x="280" y="596" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">ID_SC</text>
+<circle cx="230" cy="626" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="629.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">29</text>
+<text x="212" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO5</text>
+<circle cx="262" cy="626" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="629.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">30</text>
+<text x="280" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GND</text>
+<circle cx="230" cy="660" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="663.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">31</text>
+<text x="212" y="664" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO6</text>
+<circle cx="262" cy="660" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="663.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">32</text>
+<text x="280" y="664" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO12</text>
+<circle cx="230" cy="694" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="697.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">33</text>
+<text x="212" y="698" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO13</text>
+<circle cx="262" cy="694" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="697.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">34</text>
+<text x="280" y="698" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GND</text>
+<circle cx="230" cy="728" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="731.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">35</text>
+<text x="212" y="732" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO19</text>
+<circle cx="262" cy="728" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="731.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">36</text>
+<text x="280" y="732" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO16</text>
+<circle cx="230" cy="762" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="765.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">37</text>
+<text x="212" y="766" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GPIO26</text>
+<circle cx="262" cy="762" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="765.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">38</text>
+<text x="280" y="766" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO20</text>
+<circle cx="230" cy="796" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="230" y="799.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">39</text>
+<text x="212" y="800" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="end" font-weight="normal">GND</text>
+<circle cx="262" cy="796" r="10" fill="#c9a227" stroke="#7a5f10"/>
+<text x="262" y="799.5" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#3a2c00" text-anchor="middle" font-weight="normal">40</text>
+<text x="280" y="800" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7a8a80" text-anchor="start" font-weight="normal">GPIO21</text>
+<rect x="880" y="330" width="240" height="360" rx="8" fill="#163a63" stroke="#0b2140" stroke-width="2"/>
+<text x="1000.0" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#163a63" text-anchor="middle" font-weight="bold">A4988 DRIVER (top view, chip side up)</text>
+<rect x="965" y="470" width="70" height="70" rx="4" fill="#111" stroke="#555"/>
+<text x="1000" y="509" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ddd" text-anchor="middle" font-weight="bold">A4988</text>
+<circle cx="1000" cy="420" r="16" fill="#d9d9d9" stroke="#888" stroke-width="2"/>
+<line x1="990" y1="430" x2="1010" y2="410" stroke="#555" stroke-width="3"/>
+<text x="1000" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#cfe0f5" text-anchor="middle" font-weight="normal">current-limit pot</text>
+<rect x="963" y="568" width="24" height="12" fill="#222" stroke="#999"/>
+<rect x="1013" y="568" width="24" height="12" fill="#222" stroke="#999"/>
+<text x="1000" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#cfe0f5" text-anchor="middle" font-weight="normal">sense resistors</text>
+<text x="1000" y="611" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#cfe0f5" text-anchor="middle" font-weight="normal">(read: R100 or R068)</text>
+<circle cx="900" cy="370" r="8" fill="#c9a227"/>
+<text x="916" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">ENABLE</text>
+<circle cx="900" cy="410" r="8" fill="#c9a227"/>
+<text x="916" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">MS1</text>
+<circle cx="900" cy="450" r="8" fill="#c9a227"/>
+<text x="916" y="454" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">MS2</text>
+<circle cx="900" cy="490" r="8" fill="#c9a227"/>
+<text x="916" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">MS3</text>
+<circle cx="900" cy="530" r="8" fill="#c9a227"/>
+<text x="916" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">RESET</text>
+<circle cx="900" cy="570" r="8" fill="#c9a227"/>
+<text x="916" y="574" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">SLEEP</text>
+<circle cx="900" cy="610" r="8" fill="#c9a227"/>
+<text x="916" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">STEP</text>
+<circle cx="900" cy="650" r="8" fill="#c9a227"/>
+<text x="916" y="654" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="start" font-weight="bold">DIR</text>
+<circle cx="1100" cy="370" r="8" fill="#c9a227"/>
+<text x="1084" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">VMOT</text>
+<circle cx="1100" cy="410" r="8" fill="#c9a227"/>
+<text x="1084" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">GND</text>
+<circle cx="1100" cy="450" r="8" fill="#c9a227"/>
+<text x="1084" y="454" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">2B</text>
+<circle cx="1100" cy="490" r="8" fill="#c9a227"/>
+<text x="1084" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">2A</text>
+<circle cx="1100" cy="530" r="8" fill="#c9a227"/>
+<text x="1084" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">1A</text>
+<circle cx="1100" cy="570" r="8" fill="#c9a227"/>
+<text x="1084" y="574" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">1B</text>
+<circle cx="1100" cy="610" r="8" fill="#c9a227"/>
+<text x="1084" y="614" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">VDD</text>
+<circle cx="1100" cy="650" r="8" fill="#c9a227"/>
+<text x="1084" y="654" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="end" font-weight="bold">GND</text>
+<text x="890" y="680" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#9fb6d4" text-anchor="start" font-weight="normal" font-style="italic">logic side</text>
+<text x="1110" y="680" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#9fb6d4" text-anchor="end" font-weight="normal" font-style="italic">power side</text>
+<text x="746" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#0d9488" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 18 · GPIO24</text>
+<text x="746" y="402" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#0284c7" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 23 · GPIO11</text>
+<text x="746" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#65a30d" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 21 · GPIO9</text>
+<text x="746" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#a16207" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 19 · GPIO10</text>
+<text x="746" y="602" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#ea580c" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 16 · GPIO23</text>
+<text x="746" y="642" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#9333ea" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pi pin 15 · GPIO22</text>
+<text x="852" y="554" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#444" text-anchor="end" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">jumper</text>
+<text x="852" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#444" text-anchor="end" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">RESET↔SLEEP</text>
+<rect x="1150" y="110" width="270" height="115" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<text x="1315.0" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#111" text-anchor="middle" font-weight="bold">MOTOR POWER SUPPLY</text>
+<text x="1315.0" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#444" text-anchor="middle" font-weight="normal">12–24 V DC (A4988 max 35 V)</text>
+<rect x="1186" y="195" width="28" height="30" fill="#2b6cb0" stroke="#1a365d"/>
+<text x="1200" y="215" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">+V</text>
+<rect x="1248" y="195" width="28" height="30" fill="#2b6cb0" stroke="#1a365d"/>
+<text x="1262" y="215" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">−V</text>
+<text x="1192" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#b91c1c" text-anchor="end" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VMOT +V</text>
+<text x="1270" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">PSU −V / COM</text>
+<line x1="1150" y1="370" x2="1150" y2="384" stroke="#111" stroke-width="2.5"/>
+<line x1="1137" y1="384" x2="1163" y2="384" stroke="#111" stroke-width="3"/>
+<path d="M1137,397 Q1150,389 1163,397" fill="none" stroke="#111" stroke-width="3"/>
+<line x1="1150" y1="393" x2="1150" y2="410" stroke="#111" stroke-width="2.5"/>
+<circle cx="1150" cy="370" r="4.5" fill="#111"/>
+<circle cx="1150" cy="410" r="4.5" fill="#111"/>
+<text x="1140" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#111" text-anchor="end" font-weight="bold">+</text>
+<text x="1272" y="384" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#111" text-anchor="start" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">◂ 100 µF, ≥35 V electrolytic</text>
+<text x="1272" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#111" text-anchor="start" font-weight="normal" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">   across VMOT/GND, + to VMOT,</text>
+<text x="1272" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#111" text-anchor="start" font-weight="normal" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">   as close to the board as possible</text>
+<text x="1300" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">BLUE  (B−)</text>
+<text x="1122" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">→ motor</text>
+<text x="1300" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">RED  (B+)</text>
+<text x="1122" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">→ motor</text>
+<text x="1300" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">BLACK  (A+)</text>
+<text x="1122" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">→ motor</text>
+<text x="1300" y="562" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#16a34a" text-anchor="middle" font-weight="bold" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">GREEN  (A−)</text>
+<text x="1122" y="562" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">→ motor</text>
+<rect x="1380" y="430" width="16" height="160" rx="3" fill="#e5e7eb" stroke="#374151" stroke-width="1.5"/>
+<path d="M1404,444 h8 v52 h-8" fill="none" stroke="#555" stroke-width="1.5"/>
+<text x="1416" y="474.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#555" text-anchor="start" font-weight="normal" font-style="italic">coil B</text>
+<path d="M1404,524 h8 v52 h-8" fill="none" stroke="#555" stroke-width="1.5"/>
+<text x="1416" y="554.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#555" text-anchor="start" font-weight="normal" font-style="italic">coil A</text>
+<rect x="1460" y="420" width="160" height="160" rx="10" fill="#9ca3af" stroke="#374151" stroke-width="2"/>
+<circle cx="1478" cy="438" r="6" fill="#374151"/>
+<circle cx="1602" cy="438" r="6" fill="#374151"/>
+<circle cx="1478" cy="562" r="6" fill="#374151"/>
+<circle cx="1602" cy="562" r="6" fill="#374151"/>
+<circle cx="1540.0" cy="500.0" r="34" fill="#d1d5db" stroke="#374151" stroke-width="2"/>
+<circle cx="1540.0" cy="500.0" r="9" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+<line x1="1396" y1="510.0" x2="1460" y2="510.0" stroke="#374151" stroke-width="7"/>
+<text x="1540.0" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#111" text-anchor="middle" font-weight="bold">FUYU FSK40J motor</text>
+<text x="1540.0" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333" text-anchor="middle" font-weight="normal">A+ black  A− green</text>
+<text x="1540.0" y="616" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333" text-anchor="middle" font-weight="normal">B+ red    B− blue</text>
+<rect x="40" y="900" width="1560" height="180" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+<text x="60" y="928" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#9a3412" text-anchor="start" font-weight="bold">Before you power it</text>
+<text x="60" y="954" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3b2412" text-anchor="start" font-weight="normal">1. Set the current limit FIRST (motor unplugged, VMOT on): R100 sense resistors → Vref = I × 0.8;  R068 (Pololu) → Vref = I × 0.54.  Without a heatsink, keep to about 1 A/coil.</text>
+<text x="60" y="977" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3b2412" text-anchor="start" font-weight="normal">2. Never plug or unplug the motor while VMOT is live: the inductive spike kills the A4988.</text>
+<text x="60" y="1000" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3b2412" text-anchor="start" font-weight="normal">3. The two A4988 GND pins are joined on the board, so the Pi and the motor PSU share ground through it. That's required; don't isolate them.</text>
+<text x="60" y="1023" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3b2412" text-anchor="start" font-weight="normal">4. The code drives MS1=H, MS2=L, MS3=L (half-step, 400 steps/rev). Keep SPI disabled: GPIO 9/10/11 are the SPI pins.</text>
+<text x="60" y="1046" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3b2412" text-anchor="start" font-weight="normal">5. Stage runs the wrong way? Swap BLACK and GREEN at 1A/1B (or invert DIR in software).</text>
+<text x="60" y="1069" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#3b2412" text-anchor="start" font-weight="normal">6. Use 18–22 AWG into screw terminals or solder for the motor and PSU leads, not Dupont jumpers.</text>
+</svg>

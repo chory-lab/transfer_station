@@ -33,11 +33,35 @@ my_motor = A4988.A4988Nema(direction, step, (11,9,10), "A4988", cache)
 
 GPIO.setup(EN_pin,GPIO.OUT,initial=GPIO.HIGH) # enable pin as output, driver off until a move
 
+# Step modes a request may ask for (form field step_mode), and how many steps
+# make one motor revolution in each. step_num, step_delay, ramp_steps,
+# start_delay and the steps reported back all count steps of the requested
+# mode. The A4988 sets the mode from MS1, MS2 and MS3, which must be wired to
+# GPIO 11, 9 and 10 (pins 23, 21 and 19); with them unwired it full-steps
+# whatever is asked, and every move doubles.
+# A DM542 ignores the MS pins and takes its pulses/rev from its DIP switches,
+# so only the mode whose STEPS_PER_REV matches the DIP setting moves correctly.
+STEPS_PER_REV = {'Full': 200, 'Half': 400, '1/4': 800, '1/8': 1600, '1/16': 3200}
+
+# Used when a request leaves step_mode out, including Go Left / Go Right from
+# the Hamilton. 1/8 is much smoother and quieter than half-stepping.
+DEFAULT_STEP_MODE = '1/8'
+
+# Defaults for the other fields, in revolutions so that they hold in any mode.
+DEFAULT_SPEED_RPS = 1.0  # within the motor's pull-in range: starts without a ramp
+DEFAULT_START_RPS = 0.125  # ramp starting speed, used only when ramp_steps > 0
+
 # Go Left / Go Right drive until the limit switch at that end is pressed. This
-# is only the most steps a move may take before giving up. The full stroke is
-# nominally 26000 half-steps, but the motor has lost steps on the way, so allow
-# twice that: a healthy move stops at its switch long before reaching it.
-MAX_TRAVEL_STEPS = 52000
+# is only how far a move may go before giving up. The full stroke is nominally
+# 65 revolutions, but the motor has lost steps on the way, so allow twice that:
+# a healthy move stops at its switch long before reaching it.
+MAX_TRAVEL_REVS = 130
+
+
+def delay_for_speed(revs_per_sec, step_mode):
+    """ step_delay giving `revs_per_sec`. The delay is applied to both the
+    high and the low phase of each pulse, so one step takes 2 * step_delay. """
+    return 1.0 / (2 * revs_per_sec * STEPS_PER_REV[step_mode])
 
 # HTTP status for each way a move can fail
 FAILURE_STATUS = {
@@ -68,19 +92,22 @@ def index():
         except:
             direction = True
     
+        # Every count and delay below is in steps of this mode
+        step_mode = request.form.get('step_mode') or DEFAULT_STEP_MODE
+        if step_mode not in STEPS_PER_REV:
+            message = 'Unknown step_mode {!r}: use one of {}'.format(
+                step_mode, ', '.join(STEPS_PER_REV))
+            return render_template('buttons.html', message=message), 400
+
         #hit boxes
         try:
-            step_num = int(request.form['step_num'])         
+            step_num = int(request.form['step_num'])
         except:
-            step_num = MAX_TRAVEL_STEPS
+            step_num = MAX_TRAVEL_REVS * STEPS_PER_REV[step_mode]
         try:
             step_delay = float(request.form['step_delay'])
         except:
-            # Applied to both the high and low phase of each pulse, so the
-            # step period is 2*step_delay -> 400 half-steps/s = 200 full
-            # steps/s = 1 rev/s. Sits inside the A4988 pull-in region, so
-            # the motor starts from rest without ramping and won't stall.
-            step_delay = 0.00125
+            step_delay = delay_for_speed(DEFAULT_SPEED_RPS, step_mode)
         try:
             ramp_steps = int(request.form['ramp_steps'])
         except:
@@ -88,23 +115,25 @@ def index():
         try:
             start_delay = float(request.form['start_delay'])
         except:
-            start_delay = 0.01
+            start_delay = delay_for_speed(DEFAULT_START_RPS, step_mode)
+
+        move = (step_mode, step_num, step_delay, ramp_steps, start_delay)
 
         #go left till end button
         if request.get_data() == b'go_left':
-            return as_json(*travel_to_end(False, step_num, step_delay, ramp_steps, start_delay))
+            return as_json(*travel_to_end(False, *move))
         if request.form.get('go_left') == 'Go Left':
-            return show(*travel_to_end(False, step_num, step_delay, ramp_steps, start_delay))
-        
+            return show(*travel_to_end(False, *move))
+
         #go right till end button
         if request.get_data() == b'go_right':
-            return as_json(*travel_to_end(True, step_num, step_delay, ramp_steps, start_delay))
-        if request.form.get('go_right') == "Go Right": 
-            return show(*travel_to_end(True, step_num, step_delay, ramp_steps, start_delay))
-        
+            return as_json(*travel_to_end(True, *move))
+        if request.form.get('go_right') == "Go Right":
+            return show(*travel_to_end(True, *move))
+
         #button: a set number of steps, still stopping at a limit switch
         if request.form.get('run_motor') == 'Run Motor':
-            outcome = move_test(direction, step_num, step_delay, ramp_steps, start_delay)
+            outcome = move_test(direction, *move)
             if outcome['result'] in (A4988.COMPLETED, A4988.LIMIT):
                 return show(outcome, 200)
             return show(outcome, FAILURE_STATUS[outcome['result']])
@@ -112,11 +141,11 @@ def index():
     elif request.method == 'GET':        
         return render_template('buttons.html')            
 
-def travel_to_end(clockwise, step_num, step_delay, ramp_steps, start_delay):
+def travel_to_end(clockwise, step_mode, step_num, step_delay, ramp_steps, start_delay):
     """ Drive to the end of the rail. Succeeds only when that end's limit
     switch confirms the cart arrived. Returns (body, http_status). """
     end = 'right' if clockwise else 'left'
-    outcome = move_test(clockwise, step_num, step_delay, ramp_steps, start_delay)
+    outcome = move_test(clockwise, step_mode, step_num, step_delay, ramp_steps, start_delay)
     if outcome['result'] == A4988.LIMIT:
         outcome['result'] = 'reached_' + end
         return outcome, 200
@@ -128,7 +157,8 @@ def as_json(outcome, http_status):
     return jsonify(outcome), http_status
 
 def show(outcome, http_status):
-    message = 'Move {}: {} steps'.format(outcome['result'], outcome['steps'])
+    message = 'Move {}: {} steps ({})'.format(
+        outcome['result'], outcome['steps'], outcome['step_mode'])
     return render_template('buttons.html', message=message), http_status
 
 @app.route('/status')
@@ -143,11 +173,11 @@ def position():
                    at_right=A4988.at_limit(A4988.LIMIT_RIGHT_PIN))
 
 @app.route('/move_test')
-def move_test(direction, step_num, step_delay, ramp_steps, start_delay):
+def move_test(direction, step_mode, step_num, step_delay, ramp_steps, start_delay):
     motor_moving = string_to_bool[cache.get('motor_moving')]
         
     if motor_moving:
-        return {'result': 'busy', 'steps': 0}
+        return {'result': 'busy', 'steps': 0, 'step_mode': step_mode}
     else:
         cache.set('motor_moving', 'True')
         # A Stop pressed while idle would otherwise cancel this move at once
@@ -160,18 +190,18 @@ def move_test(direction, step_num, step_delay, ramp_steps, start_delay):
         
         print("running motor")
         result, steps = my_motor.motor_go(direction, # True=Clockwise, False=Counter-Clockwise
-                        "Half" , # Step type (Full,Half,1/4,1/8,1/16,1/32)
+                        step_mode, # Step type (Full,Half,1/4,1/8,1/16)
                         step_num, # number of steps
-                        step_delay, # step delay [sec]
-                        True, # True = print verbose output 
+                        step_delay, # delay per pulse phase [sec]
+                        True, # True = print verbose output
                         .05, # initial delay [sec]
                         ramp_steps, start_delay)
         GPIO.output(EN_pin,GPIO.HIGH)
         
         cache.set('motor_moving', 'False')
-        print("move ended: {} after {} steps".format(result, steps))
+        print("move ended: {} after {} {} steps".format(result, steps, step_mode))
         
-        return {'result': result, 'steps': steps}
+        return {'result': result, 'steps': steps, 'step_mode': step_mode}
     
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=5000, debug=True)
