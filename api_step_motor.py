@@ -48,14 +48,25 @@ STEPS_PER_REV = {'Full': 200, 'Half': 400, '1/4': 800, '1/8': 1600, '1/16': 3200
 DEFAULT_STEP_MODE = '1/8'
 
 # Defaults for the other fields, in revolutions so that they hold in any mode.
-DEFAULT_SPEED_RPS = 1.0  # within the motor's pull-in range: starts without a ramp
+# 5 rev/s is a 0.0000625 s step_delay in 1/8 mode: a full trip takes about 20 s.
+# Measured switch to switch on the rail, without a ramp, six trips agreed to
+# within 0.15%, so no steps are being lost at this speed.
+DEFAULT_SPEED_RPS = 5.0
 DEFAULT_START_RPS = 0.125  # ramp starting speed, used only when ramp_steps > 0
 
+# A full trip between the limit switches measures 96.6 revolutions (154,600
+# steps in 1/8 mode). Measure it again, and update the three limits below, if
+# the rail, its screw or a switch mount changes.
+#
 # Go Left / Go Right drive until the limit switch at that end is pressed. This
-# is only how far a move may go before giving up. The full stroke is nominally
-# 65 revolutions, but the motor has lost steps on the way, so allow twice that:
-# a healthy move stops at its switch long before reaching it.
-MAX_TRAVEL_REVS = 130
+# is only how far a move may go before giving up, about twice a full trip.
+MAX_TRAVEL_REVS = 190
+# A move that starts on one switch and stops on the other in less than this did
+# not really arrive: a loose or noisy switch wire reads as a press, and a loose
+# MS wire changes the step size. Either would report success in the wrong place.
+MIN_FULL_TRIP_REVS = 94
+# A full trip longer than this still arrived, but is losing steps on the way.
+WARN_FULL_TRIP_REVS = 100
 
 
 def delay_for_speed(revs_per_sec, step_mode):
@@ -70,14 +81,19 @@ FAILURE_STATUS = {
     A4988.COMPLETED: 500,  # used every step without reaching the switch
     A4988.SWITCH_FAULT: 500,
     A4988.ERROR: 500,
+    'early_left': 500,   # the switch tripped too soon after leaving the other
+    'early_right': 500,
 }
 
 cache.set('motor_stop', 'False')
+# Redis persists across restarts, so clearing this only on a fresh cache meant
+# a server killed mid-move left it 'True' for good and rejected every later
+# move as busy. Clear it on every start, like motor_stop above.
+cache.set('motor_moving', 'False')
 
 opened_page = cache.get('has_opened_page')
 if opened_page == None:
     cache.set('has_opened_page', 'True')
-    cache.set('motor_moving', 'False')
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -111,7 +127,7 @@ def index():
         try:
             ramp_steps = int(request.form['ramp_steps'])
         except:
-            ramp_steps = 0  # no ramp: start at full speed, as before
+            ramp_steps = 0  # no ramp: start at full speed
         try:
             start_delay = float(request.form['start_delay'])
         except:
@@ -145,8 +161,18 @@ def travel_to_end(clockwise, step_mode, step_num, step_delay, ramp_steps, start_
     """ Drive to the end of the rail. Succeeds only when that end's limit
     switch confirms the cart arrived. Returns (body, http_status). """
     end = 'right' if clockwise else 'left'
+    full_trip = A4988.at_limit(A4988.LIMIT_PIN[not clockwise])  # leaving the other switch
     outcome = move_test(clockwise, step_mode, step_num, step_delay, ramp_steps, start_delay)
     if outcome['result'] == A4988.LIMIT:
+        revs = outcome['steps'] / STEPS_PER_REV[step_mode]
+        if full_trip and revs < MIN_FULL_TRIP_REVS:
+            print("{} switch tripped after only {:.1f} revolutions: check the switch "
+                  "and MS wiring".format(end, revs))
+            outcome['result'] = 'early_' + end
+            return outcome, FAILURE_STATUS[outcome['result']]
+        if full_trip and revs > WARN_FULL_TRIP_REVS:
+            print("WARNING: full trip took {:.1f} revolutions: the motor is losing "
+                  "steps".format(revs))
         outcome['result'] = 'reached_' + end
         return outcome, 200
     if outcome['result'] == A4988.COMPLETED:

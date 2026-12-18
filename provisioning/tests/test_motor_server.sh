@@ -58,6 +58,17 @@ done
 redis-cli ping >/dev/null 2>&1 || { cat "$REDIS_LOG"; exit 1; }
 redis-cli flushdb >/dev/null
 
+# State left behind by a server killed mid-move
+STALE_PY='
+from flask import Flask
+from flask_caching import Cache
+app = Flask("stale"); app.config["CACHE_TYPE"] = "RedisCache"
+cache = Cache(app)
+with app.app_context():
+    cache.set("has_opened_page", "True"); cache.set("motor_moving", "True")
+'
+"$ROOT/.venv/bin/python" -c "$STALE_PY"
+
 PORT=15000
 cd "$ROOT"
 env PYTHONPATH="$STUB" TS_GPIO_LOG="$GPIO_LOG" TS_GPIO_SWITCHES="$SWITCHES" \
@@ -94,7 +105,7 @@ it "the real motor server responds"
 CODE="$(curl -s -o /dev/null -w '%{http_code}' "$URL/")"
 assert_eq "$CODE" "200"
 
-it "Redis-backed motor state starts idle"
+it "motor state starts idle even after a server was killed mid-move"
 assert_eq "$(curl -fsS "$URL/status")" "False"
 
 it "Go Right that never reaches its switch is reported as a failure"
@@ -115,16 +126,16 @@ assert_eq "$(curl -fsS "$URL/status")" "False"
 
 it "Hamilton go_right stops at the right switch and reports success"
 switches "17 3"
-assert_eq "$(send go_right)" '{"result":"reached_right","steps":3}200'
+assert_eq "$(send go_right)" '{"result":"reached_right","step_mode":"1/8","steps":3}200'
 assert_eq "$(count_in_file "$GPIO_LOG" "23:True")" "3"
 
 it "Hamilton go_left stops at the left switch and reports success"
 switches "4 5"
-assert_eq "$(send go_left)" '{"result":"reached_left","steps":5}200'
+assert_eq "$(send go_left)" '{"result":"reached_left","step_mode":"1/8","steps":5}200'
 
 it "a move toward a switch already pressed succeeds without stepping"
 switches "17 0"
-assert_eq "$(send go_right)" '{"result":"reached_right","steps":0}200'
+assert_eq "$(send go_right)" '{"result":"reached_right","step_mode":"1/8","steps":0}200'
 assert_eq "$(count_in_file "$GPIO_LOG" "23:True")" "0"
 
 it "the switch at the far end does not stop a move away from it"
@@ -141,9 +152,21 @@ it "Run Motor that runs all its steps is not a failure"
 switches
 assert_eq "$(press 'run_motor=Run Motor&direction=False' 4)" "200"
 
+it "a switch that trips soon after leaving the other end is not an arrival"
+switches "4 3" "17 0"
+# 17 stays pressed, so this is a full trip to the left that stops after 3 steps
+assert_eq "$(send go_left)" '{"result":"early_left","step_mode":"1/8","steps":3}500'
+
+it "the selected step mode reaches the driver and unknown ones are refused"
+switches "17 2"
+assert_eq "$(press 'go_right=Go Right&step_mode=1/16' 5)" "200"
+assert_contains "$(cat "$GPIO_LOG")" "(11, 9, 10):(1, 1, 1)"
+assert_eq "$(press 'go_right=Go Right&step_mode=1/7' 5)" "400"
+assert_eq "$(cat "$GPIO_LOG")" ""
+
 it "both switches pressed is a wiring fault and the motor does not move"
 switches "4 0" "17 0"
-assert_eq "$(send go_right)" '{"result":"switch_fault","steps":0}500'
+assert_eq "$(send go_right)" '{"result":"switch_fault","step_mode":"1/8","steps":0}500'
 assert_eq "$(count_in_file "$GPIO_LOG" "23:True")" "0"
 
 it "/position reports neither switch pressed"
@@ -163,6 +186,25 @@ assert_eq "$CODE" "200"
 
 it "a Stop pressed while idle does not cancel the next move"
 switches "17 2"
-assert_eq "$(send go_right)" '{"result":"reached_right","steps":2}200'
+assert_eq "$(send go_right)" '{"result":"reached_right","step_mode":"1/8","steps":2}200'
+
+# Full trips are too long to step through here, so fake only the motor's answer
+it "full trips are judged by revolutions, and default to 1/8 at 5 rev/s"
+switches "4 0"
+OUT="$(env PYTHONPATH="$STUB:$ROOT" TS_GPIO_LOG="$GPIO_LOG" TS_GPIO_SWITCHES="$SWITCHES" \
+    .venv/bin/python - <<'PY' | tail -1
+import api_step_motor as a
+seen = []
+def trip(steps):
+    def go(*args):
+        seen.append(args)
+        return a.A4988.LIMIT, steps
+    a.my_motor.motor_go = go
+    r = a.app.test_client().post('/', data=b'go_right')
+    return r.status_code, r.get_json()['result']
+print(trip(154600), trip(146079), trip(77300), seen[0][1:4])
+PY
+)"
+assert_eq "$OUT" "(200, 'reached_right') (500, 'early_right') (500, 'early_right') ('1/8', 304000, 6.25e-05)"
 
 summary

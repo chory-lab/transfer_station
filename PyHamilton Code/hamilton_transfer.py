@@ -25,12 +25,12 @@ wells_3 = [(plate_3, x) for x in range(8)]
 vols = [30 for x in range(8)]
 a = serial.Serial("COM5", 9600, timeout=1)
 
-#flask IP address
-url = 'http://10.146.92.218:5000'
+# Transfer station Pi on the private ethernet link (see README, SD Card Setup)
+url = 'http://192.168.10.1:5000'
 
-# Longest a transfer station move can take: 52000 half-steps at 2.5 ms each,
-# plus margin. A move that fails takes this long before reporting it.
-TRANSFER_TIMEOUT = 240  # seconds
+# A full trip takes about 20 s. One that never finds its switch gives up after
+# 190 revolutions at 5 rev/s, about 40 s, so this leaves time for its answer.
+TRANSFER_TIMEOUT = 60  # seconds
 
 
 class TransferStationError(RuntimeError):
