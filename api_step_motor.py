@@ -54,7 +54,7 @@ DEFAULT_STEP_MODE = '1/8'
 DEFAULT_SPEED_RPS = 5.0
 DEFAULT_START_RPS = 0.125  # ramp starting speed, used only when ramp_steps > 0
 
-# A full trip between the limit switches measures 96.6 revolutions (154,600
+# A full trip between the limit switches measures 98.1 revolutions (157,000
 # steps in 1/8 mode). Measure it again, and update the three limits below, if
 # the rail, its screw or a switch mount changes.
 #
@@ -64,9 +64,9 @@ MAX_TRAVEL_REVS = 190
 # A move that starts on one switch and stops on the other in less than this did
 # not really arrive: a loose or noisy switch wire reads as a press, and a loose
 # MS wire changes the step size. Either would report success in the wrong place.
-MIN_FULL_TRIP_REVS = 94
+MIN_FULL_TRIP_REVS = 95.5
 # A full trip longer than this still arrived, but is losing steps on the way.
-WARN_FULL_TRIP_REVS = 100
+WARN_FULL_TRIP_REVS = 101.5
 
 
 def delay_for_speed(revs_per_sec, step_mode):

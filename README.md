@@ -282,7 +282,7 @@ The driver only reads the switches at power-up, so cycle its power after changin
 
 Moves run in 1/8 steps at 5 motor revolutions per second (a step delay of
 0.0000625 s) unless the web page or request says otherwise. A full trip takes
-about 154,600 steps and 20 s. The Pi picks the step mode through MS1, MS2 and
+about 157,000 steps and 20 s. The Pi picks the step mode through MS1, MS2 and
 MS3; if one of those wires is loose, the motor takes a different step size from
 the one requested, which changes the step count and can make it run roughly.
 
@@ -326,8 +326,8 @@ How the code uses the switches:
   `short_of_right` and HTTP 500, and `hamilton_transfer.py` raises
   `TransferStationError` so the run stops before the robot reaches for a
   plate that is not there.
-- A move that starts on one switch and stops at the other in under 94
-  revolutions (a full trip is 96.6) fails with `early_left` / `early_right`.
+- A move that starts on one switch and stops at the other in under 95.5
+  revolutions (a full trip is 98.1) fails with `early_left` / `early_right`.
   The cart is not at the end: look for a loose switch or MS wire. Only moves
   that start on a switch can be checked, so after this error fix the wiring
   before moving again; a retry from mid-rail would not catch it.

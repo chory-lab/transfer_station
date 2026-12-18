@@ -202,7 +202,7 @@ def trip(steps):
     a.my_motor.motor_go = go
     r = a.app.test_client().post('/', data=b'go_right')
     return r.status_code, r.get_json()['result']
-print(trip(154600), trip(146079), trip(77300), seen[0][1:4])
+print(trip(157000), trip(152000), trip(78500), seen[0][1:4])
 PY
 )"
 assert_eq "$OUT" "(200, 'reached_right') (500, 'early_right') (500, 'early_right') ('1/8', 304000, 6.25e-05)"
